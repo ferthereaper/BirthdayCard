@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F4C2C2">
+<title>A little something for you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=DM+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #F4C2C2; --cream: #FAF3E0; --brown: #5C4D42; --olive: #858564;
+    --line: #B2AC88; --tan: #E8DFC4;
+    --w: min(400px, calc(100vw - 32px));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--pink); color: var(--brown);
+    font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500;
+    min-height: 100dvh; -webkit-text-size-adjust: 100%;
+  }
+  .stage { padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); }
+
+  .card {
+    position: relative; width: var(--w); margin: 0 auto;
+    min-height: min(916px, calc(100dvh - 32px));
+    background: var(--cream);
+    border-radius: calc(var(--w) / 2) calc(var(--w) / 2) 8px 8px;
+    display: flex; flex-direction: column;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 12px; pointer-events: none;
+    border: 1px solid rgba(133, 133, 100, .45);
+    border-radius: calc(var(--w) / 2 - 12px) calc(var(--w) / 2 - 12px) 3px 3px;
+  }
+
+  .screen {
+    display: none; flex: 1; flex-direction: column; align-items: center; text-align: center;
+    position: relative; overflow: hidden;
+    padding: calc(var(--w) * .23) calc(var(--w) * .08) calc(var(--w) * .1);
+    border-radius: inherit;
+  }
+  .screen.active { display: flex; animation: fade .45s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; }
+  .eyebrow { font-size: 10px; letter-spacing: .17em; text-transform: uppercase; margin: 0; }
+  .note { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; margin: 0; }
+  .h-xl { font-size: calc(var(--w) * .2075); line-height: .92; letter-spacing: -.024em; margin: 0; }
+  .h-lg { font-size: calc(var(--w) * .14); line-height: 1; letter-spacing: -.027em; margin: 0; }
+  .h-md { font-size: calc(var(--w) * .16); line-height: .97; letter-spacing: -.023em; margin: 0; }
+  .lead { font-size: calc(var(--w) * .0575); line-height: 1.3; margin: 0; }
+  .signoff { font-size: calc(var(--w) * .065); line-height: 1.3; margin: 0; }
+
+  .bow { width: calc(var(--w) * .235); height: auto; margin: calc(var(--w) * .075) 0 calc(var(--w) * .06); }
+  .bow.big { width: calc(var(--w) * .65); margin: calc(var(--w) * .1) 0 calc(var(--w) * .07); }
+
+  .divider { display: flex; align-items: center; gap: 12px; width: calc(var(--w) * .44); margin: calc(var(--w) * .07) 0 calc(var(--w) * .07); }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .divider i { width: 4px; height: 4px; border-radius: 50%; background: var(--olive); }
+
+  .stack { margin-top: auto; padding-top: 24px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .btn {
+    width: 100%; height: 50px; border: 0; border-radius: 25px; cursor: pointer;
+    background: var(--brown); color: var(--cream);
+    font: inherit; font-size: 13px; letter-spacing: .03em;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost { height: 44px; background: transparent; color: var(--brown); border: 1px solid var(--brown); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .linkbtn {
+    background: none; border: 0; padding: 6px; cursor: pointer; color: var(--olive);
+    font: inherit; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; text-decoration: underline;
+  }
+
+  /* Home */
+  .to { width: 100%; display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 5px; text-align: left; margin-top: calc(var(--w) * .1); }
+  .to span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  .to b { font-weight: 500; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; }
+
+  /* Riddles */
+  .answer-zone { width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--w) * .12); gap: 10px; }
+  .answer {
+    width: 82%; background: transparent; border: 0; border-bottom: 1px solid var(--line); outline: none;
+    text-align: center; color: var(--brown); padding: 6px 0;
+    font: italic 500 24px 'Cormorant Garamond', Georgia, serif;
+  }
+  .answer:focus { border-bottom-color: var(--brown); }
+  .letter {
+    width: calc(var(--w) * .26); height: calc(var(--w) * .26); border-radius: 50%; padding: 0;
+    border: 1px solid rgba(133, 133, 100, .7); background: transparent; outline: none; color: var(--brown);
+    text-align: center; text-transform: uppercase;
+    font: italic 500 64px 'Cormorant Garamond', Georgia, serif;
+  }
+  .letter:focus { border-color: var(--brown); }
+  .letter::placeholder { color: rgba(92, 77, 66, .55); }
+  .msg { min-height: 20px; margin: 0; font-size: 12px; letter-spacing: .04em; }
+  .msg.ok { color: #5f6b3a; }
+  .extras { display: flex; gap: 8px; min-height: 28px; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .dots { display: flex; gap: 10px; margin-top: 22px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  .dots i.on { background: var(--brown); }
+
+  /* Reveal */
+  .dot { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); pointer-events: none; }
+  .reveal-head, .reveal-name { position: relative; width: 100%; }
+  .stk { position: absolute; width: calc(var(--w) * .27); height: auto; pointer-events: none; }
+  .stk.l { left: calc(var(--w) * -.05); top: calc(var(--w) * -.01); transform: rotate(-8deg); }
+  .stk.r { right: calc(var(--w) * -.06); top: calc(100% + 10px); transform: rotate(8deg); width: calc(var(--w) * .29); }
+  .sentence { font-size: calc(var(--w) * .075); line-height: 1.2; margin: 0 auto; padding-bottom: 8px; border-bottom: 1px solid var(--line); max-width: 86%; }
+  .reveal-name { margin-top: calc(var(--w) * .12); margin-bottom: calc(var(--w) * .36); }
+
+  /* Wish */
+  .letter-text { font-size: calc(var(--w) * .052); line-height: 1.34; }
+  .letter-text p { margin: 0 0 .8em; }
+
+  /* Photo */
+  .ph {
+    margin-top: calc(var(--w) * .1); width: calc(var(--w) * .35); height: calc(var(--w) * .425); cursor: pointer;
+    border: 1px dashed var(--olive); border-radius: calc(var(--w) * .175) calc(var(--w) * .175) 6px 6px;
+    background: rgba(232, 223, 196, .6); color: var(--olive);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font: inherit;
+  }
+  .ph .plus { font: italic 500 48px/1 'Cormorant Garamond', Georgia, serif; }
+  .canvas-wrap { width: calc(var(--w) * .62); margin: 16px auto 0; }
+  #cv { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 6px 18px rgba(51, 31, 26, .18); touch-action: none; cursor: grab; }
+  #zoom { width: calc(var(--w) * .5); margin: 12px 0 2px; accent-color: var(--brown); }
+  .caption {
+    width: 90%; background: transparent; border: 0; border-bottom: 1px dashed var(--line); outline: none; text-align: center;
+    color: var(--brown); font-size: 24px; padding: 4px 0; margin-top: 4px;
+  }
+  .caption:focus { border-bottom-color: var(--brown); }
+  .chips { display: flex; gap: 12px; margin-top: 10px; }
+  .chip {
+    width: calc(var(--w) * .22); height: 84px; border-radius: 10px; border: 1px solid var(--line); background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--brown);
+    font: inherit; font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .chip[aria-pressed="true"] { border: 1.5px solid var(--brown); background: var(--tan); }
+  .shape { background: var(--cream); border: 1px solid var(--olive); display: block; }
+  .shape.arch { width: 30px; height: 38px; border-radius: 15px 15px 2px 2px; }
+  .shape.pol { width: 34px; height: 38px; border-radius: 2px; position: relative; }
+  .shape.pol::after { content: ""; position: absolute; inset: 3px 3px 10px; background: var(--tan); }
+  .shape.round { width: 38px; height: 38px; border-radius: 50%; }
+  .privacy { font-size: 17px; line-height: 1.25; color: var(--olive); margin: 14px 0 0; }
+
+  @media (prefers-reduced-motion: reduce) { .screen.active, .shake { animation: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bow" viewBox="0 0 108 88"></symbol></svg>
+
+<div class="stage">
+  <main class="card" id="card">
+
+    <!-- 1. The card -->
+    <section class="screen active" data-s="home">
+      <p class="eyebrow">Special birthday gift card</p>
+      <h1 class="serif h-xl" style="margin-top: calc(var(--w) * .05)">Happy<br>Birthday</h1>
+      <svg class="bow big" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <div class="divider"><i></i></div>
+      <p class="note" style="font-size:12px">Only for you!!!</p>
+      <p class="serif lead" style="font-size: calc(var(--w) * .065); margin-top: calc(var(--w) * .06)">A little joy, wrapped up<br>just for you.</p>
+      <div class="to"><span>To</span><b id="toName"></b></div>
+      <div class="stack">
+        <button class="btn" data-go="r1">Who sent this?</button>
+        <p class="note">Wishing you a great year ahead!</p>
+      </div>
+    </section>
+
+    <!-- Riddles 1-3 are created by the script below -->
+
+    <!-- 5. Reveal -->
+    <section class="screen" data-s="reveal">
+      <i class="dot" style="left:12%;top:17%;--c:#F4AAAA;--s:8px"></i>
+      <i class="dot" style="left:86%;top:16%;--c:#858564;--s:6px"></i>
+      <i class="dot" style="left:23%;top:26%;--c:#B2AC88;--s:6px"></i>
+      <i class="dot" style="left:78%;top:25%;--c:#F4AAAA;--s:9px"></i>
+      <i class="dot" style="left:26%;top:39%;--c:#F4AAAA;--s:5px"></i>
+      <i class="dot" style="left:84%;top:41%;--c:#858564;--s:6px"></i>
+      <i class="dot" style="left:20%;top:55%;--c:#B2AC88;--s:7px"></i>
+      <i class="dot" style="left:88%;top:57%;--c:#F4AAAA;--s:8px"></i>
+      <p class="eyebrow">You guessed it</p>
+      <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <div class="reveal-head">
+        <h2 class="serif h-md">It was<br>me!</h2>
+        <img class="stk l" src="/img/sticker-ijin-tampil.png" alt="Meme sticker">
+      </div>
+      <div class="divider"><i></i></div>
+      <p class="serif lead">Yes, it starts with F. Every one of those riddles was from me.</p>
+      <div class="reveal-name">
+        <p class="serif sentence">dijalan ketemu anis, hai maniez</p>
+        <img class="stk r" src="/img/sticker-rose.png" alt="Meme sticker">
+      </div>
+      <div class="stack">
+        <button class="btn" data-go="wish">Read my birthday wish</button>
+        <p class="note">The mystery is solved</p>
+      </div>
+    </section>
+
+    <!-- 6. The wish -->
+    <section class="screen" data-s="wish">
+      <p class="eyebrow">A little note from me</p>
+      <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <h2 class="serif h-lg">A wish,<br>just for you.</h2>
+      <div class="divider"><i></i></div>
+      <div class="serif letter-text">
+        <p id="dear">Dear friend,</p>
+        <p>On your birthday, I wish you a year full of little joys, big adventures, and dreams that come true.</p>
+        <p>I hope you feel celebrated today and loved every day after. Keep being wonderfully you — the world is brighter with you in it.</p>
+      </div>
+      <p class="serif signoff">Happy birthday, with love.</p>
+      <div class="stack">
+        <button class="btn" data-go="photo1">One last thing</button>
+        <p class="note">Wishing you a great year ahead!</p>
+      </div>
+    </section>
+
+    <!-- 7. Add a photo -->
+    <section class="screen" data-s="photo1">
+      <p class="eyebrow">One last thing</p>
+      <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <h2 class="serif h-lg">Make it<br>yours</h2>
+      <div class="divider"><i></i></div>
+      <p class="serif lead">Add a photo and I’ll tuck it into a birthday frame you can keep.</p>
+      <button class="ph" data-pick="gallery" aria-label="Choose a photo"><span class="plus">+</span><span class="note">Your photo</span></button>
+      <div class="stack">
+        <button class="btn ghost" data-pick="camera">Take a photo</button>
+        <button class="btn" data-pick="gallery">Choose from gallery</button>
+        <button class="linkbtn" data-go="thanks" data-skip="1">Maybe later</button>
+        <p class="note">Stays on your phone until you send it</p>
+      </div>
+      <input type="file" id="fileGallery" accept="image/*" hidden>
+      <input type="file" id="fileCamera" accept="image/*" capture="user" hidden>
+    </section>
+
+    <!-- 8. Framed photo -->
+    <section class="screen" data-s="photo2" style="padding-top: calc(var(--w) * .21)">
+      <p class="eyebrow">Your birthday frame</p>
+      <div class="canvas-wrap"><canvas id="cv" aria-label="Your framed photo"></canvas></div>
+      <input id="zoom" type="range" min="1" max="2.5" step="0.01" value="1" aria-label="Zoom">
+      <input id="caption" class="caption serif" value="Thank you for the cake!" maxlength="40" aria-label="Caption">
+      <p class="note" style="margin-top:6px;color:var(--olive)">Tap the caption to edit · drag the photo to move it</p>
+      <p class="eyebrow" style="margin-top:18px">Choose a frame</p>
+      <div class="chips" role="group" aria-label="Frame style">
+        <button class="chip" data-frame="arch" aria-pressed="true"><span class="shape arch"></span>Arch</button>
+        <button class="chip" data-frame="polaroid" aria-pressed="false"><span class="shape pol"></span>Polaroid</button>
+        <button class="chip" data-frame="round" aria-pressed="false"><span class="shape round"></span>Round</button>
+      </div>
+      <p class="serif privacy">Your photo is only sent when you tap Share. Not a moment sooner.</p>
+      <p class="msg" id="sendMsg" aria-live="polite"></p>
+      <div class="stack" style="padding-top:8px">
+        <button class="btn ghost" id="saveBtn">Save to my phone</button>
+        <button class="btn" id="shareBtn">Share with the sender</button>
+        <p class="note">Only I will ever see it</p>
+      </div>
+    </section>
+
+    <!-- 9. Thank you -->
+    <section class="screen" data-s="thanks">
+      <p class="eyebrow">All done</p>
+      <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <h2 class="serif h-lg">Thank you<br>for playing</h2>
+      <div class="divider"><i></i></div>
+      <p class="serif lead" id="thanksBody">Your photo is safe with me, I promise. Happy birthday, once more.</p>
+      <p class="serif signoff" style="margin-top: calc(var(--w) * .2)">With love.</p>
+      <div class="stack">
+        <button class="btn" data-go="home">Back to the card</button>
+        <p class="note">Wishing you a great year ahead!</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     EDIT ME: who the card is for.
+     ------------------------------------------------------------------ */
+  const RECIPIENT = { full: 'Aurelia Ramadhani Putri', first: 'Aurelia' };
+
+  const RIDDLES = [
+    { n: 1, eyebrow: 'Riddle one', heading: 'My favorite<br>character',
+      body: 'The 77th Director of the Wangsheng Funeral Parlor. Playful, fond of writing poems, and not the least bit afraid of ghosts. Who is she?',
+      label: 'Write your answer', btn: 'Check my answer', next: 'r2',
+      hint: 'Pyro, polearm, and she comes from Liyue.' },
+    { n: 2, eyebrow: 'Riddle two', heading: 'The duke with<br>icy fists',
+      body: 'The ruler of an underwater prison in Fontaine. He fights with cold fists, stern on the outside but quietly gentle. Who is he?',
+      label: 'Write your guess', btn: 'Check my answer', next: 'r3',
+      hint: 'Cryo, from Fontaine. He runs the Fortress of Meropide.' },
+    { n: 3, eyebrow: 'The final riddle', heading: 'My name<br>starts with…',
+      body: 'Just one letter. Which letter opens my name?',
+      label: 'Guess the letter', btn: 'Send my guess', next: 'reveal', letter: true,
+      hint: 'Count to six in the alphabet.' }
+  ];
+  const WRONG = ['Not quite… try again!', 'So close! Give it another go.', 'Hmm, not that one.'];
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- State ---------- */
+  const state = {
+    id: 0, tries: { 1: 0, 2: 0, 3: 0 }, sent: false,
+    img: null, panX: 0, panY: 0, zoom: 1, frame: 'arch'
+  };
+  try { state.id = Number(localStorage.getItem('bday_id')) || 0; } catch (e) {}
+  const saveId = (id) => { if (id) { state.id = id; try { localStorage.setItem('bday_id', String(id)); } catch (e) {} } };
+
+  async function api(path, body) {
+    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    return data;
+  }
+
+  /* ---------- Bow (shared by page + canvas) ---------- */
+  const BOW_PATHS =
+    '<g fill="#8A8A66" stroke="#6B6B4C" stroke-width="2" stroke-linejoin="round">' +
+    '<path d="M52 47 L33 84 L45 79 L51 87 L59 50Z"/><path d="M56 47 L75 84 L63 79 L57 87 L49 50Z"/>' +
+    '<path d="M54 40 C42 8 6 6 5 31 C4 52 36 56 54 44Z"/><path d="M54 40 C66 8 102 6 103 31 C104 52 72 56 54 44Z"/>' +
+    '<rect x="45" y="32" width="18" height="20" rx="6"/></g>';
+  $('#bow').innerHTML = BOW_PATHS;
+  const bowImg = new Image();
+  bowImg.onload = () => render();
+  bowImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 88" width="540" height="440">' + BOW_PATHS + '</svg>');
+
+  /* ---------- Navigation ---------- */
+  function go(name) {
+    $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.s === name));
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    const input = $('.screen.active input.answer, .screen.active input.letter');
+    if (input) setTimeout(() => input.focus({ preventScroll: true }), 80);
+    if (name === 'photo2') render();
+    if (name === 'thanks') {
+      $('#thanksBody').textContent = state.sent
+        ? 'Your photo is safe with me, I promise. Happy birthday, once more.'
+        : 'Thank you for playing. Happy birthday, once more.';
+    }
+  }
+  $('#toName').textContent = RECIPIENT.full;
+  $('#dear').textContent = 'Dear ' + RECIPIENT.first + ',';
+
+  /* ---------- Riddle screens ---------- */
+  const reveal = $('[data-s="reveal"]');
+  RIDDLES.forEach(r => {
+    const s = document.createElement('section');
+    s.className = 'screen';
+    s.dataset.s = 'r' + r.n;
+    const field = r.letter
+      ? `<input id="a${r.n}" class="letter" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="?" aria-label="${r.label}">`
+      : `<input id="a${r.n}" class="answer" maxlength="50" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="${r.label}">`;
+    s.innerHTML = `
+      <p class="eyebrow">${r.eyebrow}</p>
+      <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <h2 class="serif h-lg">${r.heading}</h2>
+      <div class="divider"><i></i></div>
+      <p class="serif lead">${r.body}</p>
+      <div class="answer-zone">
+        <label class="eyebrow" for="a${r.n}">${r.label}</label>
+        ${field}
+        <p class="msg" aria-live="polite"></p>
+        <div class="extras">
+          <button class="linkbtn hint" hidden>Need a hint?</button>
+          <button class="linkbtn giveup" hidden>I give up</button>
+        </div>
+      </div>
+      <div class="dots">${[0, 1, 2].map(i => `<i class="${i === r.n - 1 ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="stack">
+        <button class="btn submit">${r.btn}</button>
+        <p class="note">Three riddles, one name</p>
+      </div>`;
+    reveal.before(s);
+
+    const input = $('input', s), msg = $('.msg', s), btn = $('.submit', s);
+    const hintBtn = $('.hint', s), giveUp = $('.giveup', s);
+    const say = (t, ok) => { msg.textContent = t; msg.classList.toggle('ok', !!ok); };
+
+    async function submit() {
+      const value = input.value.trim();
+      if (!value) { input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); return; }
+      btn.disabled = true; say('Checking…');
+      let res = null;
+      try { res = await api('/api/check.php', { id: state.id, step: r.n, answer: value }); } catch (e) {}
+      btn.disabled = false;
+      if (!res || !res.ok) { say('Something went wrong. Please try again.'); return; }
+      saveId(res.id);
+      if (res.correct) {
+        say(r.n === 3 ? 'Yes! That’s the one.' : 'Correct!', true);
+        btn.disabled = true;
+        setTimeout(() => { btn.disabled = false; go(r.next); }, 800);
+      } else {
+        state.tries[r.n]++;
+        say(WRONG[(state.tries[r.n] - 1) % WRONG.length]);
+        input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+        hintBtn.hidden = false;
+        if (state.tries[r.n] >= 3) giveUp.hidden = false;
+      }
+    }
+    btn.addEventListener('click', submit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    hintBtn.addEventListener('click', () => { say('Hint: ' + r.hint); hintBtn.hidden = true; });
+    giveUp.addEventListener('click', () => go(r.next));
+  });
+
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+  /* ---------- Photo picking ---------- */
+  const fileGallery = $('#fileGallery'), fileCamera = $('#fileCamera');
+  $$('[data-pick]').forEach(b => b.addEventListener('click', () => (b.dataset.pick === 'camera' ? fileCamera : fileGallery).click()));
+  [fileGallery, fileCamera].forEach(inp => inp.addEventListener('change', () => {
+    const file = inp.files && inp.files[0];
+    inp.value = '';
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      state.img = im; state.panX = 0; state.panY = 0; state.zoom = 1; zoom.value = 1;
+      go('photo2');
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); alert('Sorry, that photo could not be opened. Please try another one.'); };
+    im.src = url;
+  }));
+
+  /* ---------- Frame renderer ---------- */
+  const cv = $('#cv'), zoom = $('#zoom'), caption = $('#caption'), sendMsg = $('#sendMsg');
+  const COL = { pink: '#F4C2C2', cream: '#FAF3E0', brown: '#5C4D42', olive: '#858564', tan: '#E8DFC4' };
+
+  function archPath(g, x, y, w, h, rt, rb) {
+    g.beginPath();
+    g.moveTo(x + rt, y); g.lineTo(x + w - rt, y); g.arcTo(x + w, y, x + w, y + rt, rt);
+    g.lineTo(x + w, y + h - rb); g.arcTo(x + w, y + h, x + w - rb, y + h, rb);
+    g.lineTo(x + rb, y + h); g.arcTo(x, y + h, x, y + h - rb, rb);
+    g.lineTo(x, y + rt); g.arcTo(x, y, x + rt, y, rt);
+    g.closePath();
+  }
+  function drawPhoto(g, win, clip) {
+    g.save();
+    clip();
+    g.clip();
+    if (state.img) {
+      const base = Math.max(win.w / state.img.width, win.h / state.img.height) * state.zoom;
+      const iw = state.img.width * base, ih = state.img.height * base;
+      const mx = (iw - win.w) / 2, my = (ih - win.h) / 2;
+      state.panX = Math.max(-mx, Math.min(mx, state.panX));
+      state.panY = Math.max(-my, Math.min(my, state.panY));
+      g.drawImage(state.img, win.x + win.w / 2 - iw / 2 + state.panX, win.y + win.h / 2 - ih / 2 + state.panY, iw, ih);
+    } else {
+      g.fillStyle = COL.tan; g.fillRect(win.x, win.y, win.w, win.h);
+    }
+    g.restore();
+  }
+  function drawBow(g, cx, top, w) {
+    if (bowImg.complete && bowImg.naturalWidth) g.drawImage(bowImg, cx - w / 2, top, w, w * 88 / 108);
+  }
+  function drawCaption(g, y) {
+    const text = caption.value.trim();
+    if (!text) return;
+    let size = 68;
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = COL.brown;
+    do { g.font = `italic 500 ${size}px "Cormorant Garamond", Georgia, serif`; size -= 2; }
+    while (g.measureText(text).width > 800 && size > 28);
+    g.fillText(text, 540, y);
+  }
+  function drawFooter(g, y) {
+    g.save();
+    g.fillStyle = COL.olive; g.textAlign = 'center';
+    g.font = '500 22px "DM Sans", system-ui, sans-serif';
+    if ('letterSpacing' in g) g.letterSpacing = '7px';
+    g.fillText('HAPPY BIRTHDAY', 540, y);
+    g.restore();
+  }
+
+  function render() {
+    const g = cv.getContext('2d'), W = 1080, H = 1350;
+    if (cv.width !== W) { cv.width = W; cv.height = H; }
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = COL.pink; g.fillRect(0, 0, W, H);
+    archPath(g, 48, 48, 984, 1254, 492, 20); g.fillStyle = COL.cream; g.fill();
+    archPath(g, 76, 76, 928, 1198, 464, 10); g.strokeStyle = 'rgba(133,133,100,.45)'; g.lineWidth = 3; g.stroke();
+
+    if (state.frame === 'arch') {
+      const win = { x: 190, y: 170, w: 700, h: 850 };
+      drawPhoto(g, win, () => archPath(g, win.x, win.y, win.w, win.h, 350, 14));
+      archPath(g, win.x - 14, win.y - 14, win.w + 28, win.h + 28, 364, 22);
+      g.strokeStyle = COL.olive; g.lineWidth = 5; g.stroke();
+      drawBow(g, 540, 940, 300);
+      drawCaption(g, 1190); drawFooter(g, 1250);
+    } else if (state.frame === 'round') {
+      const win = { x: 190, y: 160, w: 700, h: 700 };
+      drawPhoto(g, win, () => { g.beginPath(); g.arc(540, 510, 350, 0, Math.PI * 2); });
+      g.beginPath(); g.arc(540, 510, 364, 0, Math.PI * 2); g.strokeStyle = COL.olive; g.lineWidth = 5; g.stroke();
+      drawBow(g, 540, 800, 300);
+      drawCaption(g, 1190); drawFooter(g, 1250);
+    } else {
+      g.save();
+      g.translate(540, 640); g.rotate(-0.04);
+      g.shadowColor = 'rgba(51,31,26,.28)'; g.shadowBlur = 36; g.shadowOffsetY = 14;
+      g.fillStyle = '#fff'; g.fillRect(-340, -430, 680, 860);
+      g.shadowColor = 'transparent';
+      const win = { x: -310, y: -400, w: 620, h: 620 };
+      drawPhoto(g, win, () => { g.beginPath(); g.rect(win.x, win.y, win.w, win.h); });
+      const text = caption.value.trim();
+      if (text) {
+        let size = 60;
+        g.textAlign = 'center'; g.fillStyle = COL.brown;
+        do { g.font = `italic 500 ${size}px "Cormorant Garamond", Georgia, serif`; size -= 2; }
+        while (g.measureText(text).width > 600 && size > 26);
+        g.fillText(text, 0, 330);
+      }
+      g.restore();
+      drawBow(g, 540, 125, 240);
+      drawFooter(g, 1250);
+    }
+  }
+
+  /* pan / zoom / controls */
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, px: state.panX, py: state.panY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const k = cv.width / cv.getBoundingClientRect().width;
+    state.panX = drag.px + (e.clientX - drag.x) * k;
+    state.panY = drag.py + (e.clientY - drag.y) * k;
+    render();
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { drag = null; cv.style.cursor = 'grab'; }));
+  zoom.addEventListener('input', () => { state.zoom = Number(zoom.value); render(); });
+  caption.addEventListener('input', render);
+  $$('.chip').forEach(c => c.addEventListener('click', () => {
+    state.frame = c.dataset.frame;
+    $$('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    render();
+  }));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+  /* ---------- Save / share ---------- */
+  const toBlob = (type, q) => new Promise(res => cv.toBlob(res, type, q));
+  const toDataUrl = blob => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+
+  $('#saveBtn').addEventListener('click', async () => {
+    render();
+    const blob = await toBlob('image/png');
+    const file = new File([blob], 'birthday-frame.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'birthday-frame.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+
+  $('#shareBtn').addEventListener('click', async () => {
+    const btn = $('#shareBtn');
+    btn.disabled = true; sendMsg.textContent = 'Sending…';
+    try {
+      render();
+      const dataUrl = await toDataUrl(await toBlob('image/jpeg', 0.9));
+      const res = await api('/api/photo.php', { id: state.id, image: dataUrl });
+      if (res && res.ok) { saveId(res.id); state.sent = true; sendMsg.textContent = ''; go('thanks'); }
+      else sendMsg.textContent = 'Couldn’t send it. Please try again.';
+    } catch (e) {
+      sendMsg.textContent = 'Couldn’t send it. Please try again.';
+    }
+    btn.disabled = false;
+  });
+})();
+</script>
+</body>
+</html>
