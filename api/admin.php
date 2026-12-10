@@ -39,7 +39,7 @@ try {
     }
 
     $rows = $pdo->query(
-        "SELECT id, teka_teki1, teka_teki2, teka_teki3, foto_dikirim, created_at, updated_at,
+        "SELECT id, teka_teki1, teka_teki2, teka_teki3, catatan, foto_dikirim, created_at, updated_at,
                 (gambar IS NOT NULL) AS has_photo
            FROM input_ultah
           ORDER BY id DESC
@@ -81,7 +81,7 @@ header('Content-Type: text/html; charset=utf-8');
   <div class="wrap">
   <table>
     <tr>
-      <th>#</th><th>Riddle 1</th><th>Riddle 2</th><th>Riddle 3</th><th>Photo sent</th><th>Started</th><th>Last update</th>
+      <th>#</th><th>Riddle 1</th><th>Riddle 2</th><th>Riddle 3</th><th>Note</th><th>Photo sent</th><th>Started</th><th>Last update</th>
     </tr>
     <?php foreach ($rows as $r): ?>
       <tr>
@@ -89,6 +89,7 @@ header('Content-Type: text/html; charset=utf-8');
         <td><?= h($r['teka_teki1']) ?></td>
         <td><?= h($r['teka_teki2']) ?></td>
         <td><?= h($r['teka_teki3']) ?></td>
+        <td style="max-width:280px;white-space:pre-wrap"><?= h($r['catatan']) ?></td>
         <td>
           <?php if ($r['has_photo']): ?>
             <a href="?key=<?= urlencode($given) ?>&photo=<?= (int) $r['id'] ?>" target="_blank" rel="noopener">
@@ -103,7 +104,7 @@ header('Content-Type: text/html; charset=utf-8');
       </tr>
     <?php endforeach; ?>
     <?php if (!$rows): ?>
-      <tr><td colspan="7">Nothing yet.</td></tr>
+      <tr><td colspan="8">Nothing yet.</td></tr>
     <?php endif; ?>
   </table>
   </div>

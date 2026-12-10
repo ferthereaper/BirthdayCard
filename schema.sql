@@ -11,7 +11,10 @@ alter table input_ultah add column if not exists updated_at timestamptz not null
 -- 3) True only after the recipient taps "Share with the sender".
 alter table input_ultah add column if not exists foto_dikirim boolean not null default false;
 
--- 4) IMPORTANT: lock the table from Supabase's public API (anon key).
+-- 4) The small note the recipient can leave for the sender.
+alter table input_ultah add column if not exists catatan text;
+
+-- 5) IMPORTANT: lock the table from Supabase's public API (anon key).
 --    The PHP backend connects directly as the postgres role, which is
 --    not affected by this, so the app keeps working while nobody else can read
 --    the answers or the photo.

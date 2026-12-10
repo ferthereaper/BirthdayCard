@@ -136,19 +136,30 @@
     color: var(--brown); font-size: 24px; padding: 4px 0; margin-top: 4px;
   }
   .caption:focus { border-bottom-color: var(--brown); }
-  .chips { display: flex; gap: 12px; margin-top: 10px; }
+  .chips { display: flex; gap: 12px; margin-top: 10px; justify-content: center; flex-wrap: wrap; }
   .chip {
-    width: calc(var(--w) * .22); height: 84px; border-radius: 10px; border: 1px solid var(--line); background: transparent; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--brown);
+    width: calc(var(--w) * .24); padding: 6px 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--brown);
     font: inherit; font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
   }
+  .chip img { height: 72px; width: auto; max-width: 100%; object-fit: contain; border-radius: 4px; background: var(--tan); display: block; }
   .chip[aria-pressed="true"] { border: 1.5px solid var(--brown); background: var(--tan); }
-  .shape { background: var(--cream); border: 1px solid var(--olive); display: block; }
-  .shape.arch { width: 30px; height: 38px; border-radius: 15px 15px 2px 2px; }
-  .shape.pol { width: 34px; height: 38px; border-radius: 2px; position: relative; }
-  .shape.pol::after { content: ""; position: absolute; inset: 3px 3px 10px; background: var(--tan); }
-  .shape.round { width: 38px; height: 38px; border-radius: 50%; }
   .privacy { font-size: 17px; line-height: 1.25; color: var(--olive); margin: 14px 0 0; }
+
+  .qmark {
+    margin-top: calc(var(--w) * .14); width: calc(var(--w) * .26); height: calc(var(--w) * .26); border-radius: 50%;
+    border: 1px dashed rgba(133, 133, 100, .7); color: var(--olive);
+    display: flex; align-items: center; justify-content: center; font-size: 64px; line-height: 1;
+  }
+  .note-box { position: relative; width: 100%; margin-top: calc(var(--w) * .09); }
+  .note-box textarea {
+    width: 100%; height: calc(var(--w) * .44); resize: none; outline: none; color: var(--brown);
+    border: 1px dashed var(--olive); border-radius: 16px; background: rgba(232, 223, 196, .45);
+    padding: 14px 16px 30px; text-align: left; font: italic 500 22px/1.25 'Cormorant Garamond', Georgia, serif;
+  }
+  .note-box textarea:focus { border-style: solid; border-color: var(--brown); }
+  .note-box textarea::placeholder { color: var(--olive); }
+  .note-box .count { position: absolute; right: 14px; bottom: 10px; font-size: 9px; letter-spacing: .16em; color: var(--olive); }
 
   @media (prefers-reduced-motion: reduce) { .screen.active, .shake { animation: none; } }
 </style>
@@ -205,6 +216,20 @@
       </div>
     </section>
 
+    <!-- 5b. Mystery (wrong letter) -->
+    <section class="screen" data-s="mystery">
+      <p class="eyebrow">Still a mystery</p>
+      <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <h2 class="serif h-lg">Still a<br>mystery</h2>
+      <div class="divider"><i></i></div>
+      <p class="serif lead">Not quite — that wasn’t the letter, so my name stays a secret for now. But the wish is real, and it’s all yours.</p>
+      <div class="qmark serif" aria-hidden="true">?</div>
+      <div class="stack">
+        <button class="btn" data-go="wish">Read my birthday wish</button>
+        <p class="note">The mystery remains</p>
+      </div>
+    </section>
+
     <!-- 6. The wish -->
     <section class="screen" data-s="wish">
       <p class="eyebrow">A little note from me</p>
@@ -218,8 +243,27 @@
       </div>
       <p class="serif signoff">Happy birthday, with love.</p>
       <div class="stack">
-        <button class="btn" data-go="photo1">One last thing</button>
+        <button class="btn" data-go="note">Leave me a note</button>
         <p class="note">Wishing you a great year ahead!</p>
+      </div>
+    </section>
+
+    <!-- 6b. A note back -->
+    <section class="screen" data-s="note">
+      <p class="eyebrow">A note back</p>
+      <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
+      <h2 class="serif h-lg">Say hi<br>back</h2>
+      <div class="divider"><i></i></div>
+      <p class="serif lead" data-alt="Leave a little note for your secret sender. Only they will read it.">Leave a little note for me. Only I will read it.</p>
+      <div class="note-box">
+        <textarea id="noteText" maxlength="300" placeholder="Write something…" aria-label="Your note"></textarea>
+        <span class="count" id="noteCount">0 / 300</span>
+      </div>
+      <p class="msg" id="noteMsg" aria-live="polite"></p>
+      <div class="stack" style="padding-top:8px">
+        <button class="btn ghost" data-go="photo1">Maybe later</button>
+        <button class="btn" id="noteBtn">Send my note</button>
+        <p class="note" data-alt="Only they will read it">Only I will read it</p>
       </div>
     </section>
 
@@ -246,20 +290,16 @@
       <p class="eyebrow">Your birthday frame</p>
       <div class="canvas-wrap"><canvas id="cv" aria-label="Your framed photo"></canvas></div>
       <input id="zoom" type="range" min="1" max="2.5" step="0.01" value="1" aria-label="Zoom">
-      <input id="caption" class="caption serif" value="Thank you for the cake!" maxlength="40" aria-label="Caption">
-      <p class="note" style="margin-top:6px;color:var(--olive)">Tap the caption to edit · drag the photo to move it</p>
-      <p class="eyebrow" style="margin-top:18px">Choose a frame</p>
-      <div class="chips" role="group" aria-label="Frame style">
-        <button class="chip" data-frame="arch" aria-pressed="true"><span class="shape arch"></span>Arch</button>
-        <button class="chip" data-frame="polaroid" aria-pressed="false"><span class="shape pol"></span>Polaroid</button>
-        <button class="chip" data-frame="round" aria-pressed="false"><span class="shape round"></span>Round</button>
-      </div>
+      <input id="caption" class="caption serif" value="Thank you for the cake!" maxlength="40" aria-label="Caption" hidden>
+      <p class="note" id="dragHint" style="margin-top:6px;color:var(--olive)">Drag the photo to move it</p>
+      <p class="eyebrow" id="frameLabel" style="margin-top:18px">Choose a frame</p>
+      <div class="chips" id="chips" role="group" aria-label="Frame style"></div>
       <p class="serif privacy">Your photo is only sent when you tap Share. Not a moment sooner.</p>
       <p class="msg" id="sendMsg" aria-live="polite"></p>
       <div class="stack" style="padding-top:8px">
-        <button class="btn ghost" id="saveBtn">Save to my phone</button>
-        <button class="btn" id="shareBtn">Share with the sender</button>
-        <p class="note">Only I will ever see it</p>
+        <button class="btn ghost" id="saveBtn">Download my photo</button>
+        <button class="btn" id="shareBtn" data-alt="Share with my secret sender">Share with the sender</button>
+        <p class="note" data-alt="Only they will ever see it">Only I will ever see it</p>
       </div>
     </section>
 
@@ -299,10 +339,25 @@
       label: 'Write your guess', btn: 'Check my answer', next: 'r3',
       hint: 'Cryo, from Fontaine. He runs the Fortress of Meropide.' },
     { n: 3, eyebrow: 'The final riddle', heading: 'My name<br>starts with…',
-      body: 'Just one letter. Which letter opens my name?',
-      label: 'Guess the letter', btn: 'Send my guess', next: 'reveal', letter: true,
+      body: 'Just one letter, and you only get one guess. Which letter opens my name?',
+      label: 'Guess the letter', btn: 'Send my guess', next: 'reveal', letter: true, once: true,
       hint: 'Count to six in the alphabet.' }
   ];
+  /* ------------------------------------------------------------------
+     FRAMES: your own PNG files (see README).
+       src     : path of the PNG inside /public (put the file in public/img/frames/)
+       name    : label under the thumbnail
+       caption : { y: 0.88 } = where the caption sits, as a fraction of the height.
+                 Leave it out if your frame has no caption area.
+       window  : optional { x, y, w, h } as fractions (0-1) of the PNG, only if you
+                 want to set the photo area by hand. By default it is detected
+                 automatically from the transparent area in the middle.
+     ------------------------------------------------------------------ */
+  const FRAMES = [
+    { id: 'frame1', name: 'Arch',  src: '/img/frames/frame-1.png', caption: { y: 0.88 } },
+    { id: 'frame2', name: 'Round', src: '/img/frames/frame-2.png', caption: { y: 0.88 } }
+  ];
+
   const WRONG = ['Not quite… try again!', 'So close! Give it another go.', 'Hmm, not that one.'];
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -311,7 +366,7 @@
   /* ---------- State ---------- */
   const state = {
     id: 0, tries: { 1: 0, 2: 0, 3: 0 }, sent: false,
-    img: null, panX: 0, panY: 0, zoom: 1, frame: 'arch'
+    img: null, panX: 0, panY: 0, zoom: 1, frameId: FRAMES[0].id, mystery: false, exportBg: null
   };
   try { state.id = Number(localStorage.getItem('bday_id')) || 0; } catch (e) {}
   const saveId = (id) => { if (id) { state.id = id; try { localStorage.setItem('bday_id', String(id)); } catch (e) {} } };
@@ -341,7 +396,7 @@
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     const input = $('.screen.active input.answer, .screen.active input.letter');
     if (input) setTimeout(() => input.focus({ preventScroll: true }), 80);
-    if (name === 'photo2') render();
+    if (name === 'photo2') prepareEditor();
     if (name === 'thanks') {
       $('#thanksBody').textContent = state.sent
         ? 'Your photo is safe with me, I promise. Happy birthday, once more.'
@@ -352,6 +407,13 @@
   $('#dear').textContent = 'Dear ' + RECIPIENT.first + ',';
 
   /* ---------- Riddle screens ---------- */
+  function applyMode() {
+    $$('[data-alt]').forEach(el => {
+      if (!el.dataset.orig) el.dataset.orig = el.textContent;
+      el.textContent = state.mystery ? el.dataset.alt : el.dataset.orig;
+    });
+  }
+
   const reveal = $('[data-s="reveal"]');
   RIDDLES.forEach(r => {
     const s = document.createElement('section');
@@ -360,6 +422,11 @@
     const field = r.letter
       ? `<input id="a${r.n}" class="letter" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="?" aria-label="${r.label}">`
       : `<input id="a${r.n}" class="answer" maxlength="50" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="${r.label}">`;
+    const extras = r.once ? '' : `
+        <div class="extras">
+          <button class="linkbtn hint" hidden>Need a hint?</button>
+          <button class="linkbtn giveup" hidden>I give up</button>
+        </div>`;
     s.innerHTML = `
       <p class="eyebrow">${r.eyebrow}</p>
       <svg class="bow" viewBox="0 0 108 88" aria-hidden="true"><use href="#bow"/></svg>
@@ -369,11 +436,7 @@
       <div class="answer-zone">
         <label class="eyebrow" for="a${r.n}">${r.label}</label>
         ${field}
-        <p class="msg" aria-live="polite"></p>
-        <div class="extras">
-          <button class="linkbtn hint" hidden>Need a hint?</button>
-          <button class="linkbtn giveup" hidden>I give up</button>
-        </div>
+        <p class="msg" aria-live="polite">${r.once ? 'One guess only — make it count.' : ''}</p>${extras}
       </div>
       <div class="dots">${[0, 1, 2].map(i => `<i class="${i === r.n - 1 ? 'on' : ''}"></i>`).join('')}</div>
       <div class="stack">
@@ -385,37 +448,67 @@
     const input = $('input', s), msg = $('.msg', s), btn = $('.submit', s);
     const hintBtn = $('.hint', s), giveUp = $('.giveup', s);
     const say = (t, ok) => { msg.textContent = t; msg.classList.toggle('ok', !!ok); };
+    const shake = () => { input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); };
 
     async function submit() {
       const value = input.value.trim();
-      if (!value) { input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); return; }
+      if (!value) { shake(); return; }
       btn.disabled = true; say('Checking…');
       let res = null;
       try { res = await api('/api/check.php', { id: state.id, step: r.n, answer: value }); } catch (e) {}
-      btn.disabled = false;
-      if (!res || !res.ok) { say('Something went wrong. Please try again.'); return; }
+      if (!res || !res.ok) { btn.disabled = false; say('Something went wrong. Please try again.'); return; }
       saveId(res.id);
+
       if (res.correct) {
         say(r.n === 3 ? 'Yes! That’s the one.' : 'Correct!', true);
-        btn.disabled = true;
         setTimeout(() => { btn.disabled = false; go(r.next); }, 800);
-      } else {
-        state.tries[r.n]++;
-        say(WRONG[(state.tries[r.n] - 1) % WRONG.length]);
-        input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
-        hintBtn.hidden = false;
-        if (state.tries[r.n] >= 3) giveUp.hidden = false;
+        return;
       }
+      if (r.once) {
+        // One guess only: a wrong letter leads to the "Still a mystery" page.
+        input.disabled = true;
+        state.mystery = true; applyMode();
+        say(res.locked ? 'You already used your guess.' : 'Hmm… that was your one guess.');
+        setTimeout(() => { btn.disabled = false; go('mystery'); }, 1100);
+        return;
+      }
+      btn.disabled = false;
+      state.tries[r.n]++;
+      say(WRONG[(state.tries[r.n] - 1) % WRONG.length]);
+      shake();
+      hintBtn.hidden = false;
+      if (state.tries[r.n] >= 3) giveUp.hidden = false;
     }
     btn.addEventListener('click', submit);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
-    hintBtn.addEventListener('click', () => { say('Hint: ' + r.hint); hintBtn.hidden = true; });
-    giveUp.addEventListener('click', () => go(r.next));
+    if (hintBtn) hintBtn.addEventListener('click', () => { say('Hint: ' + r.hint); hintBtn.hidden = true; });
+    if (giveUp) giveUp.addEventListener('click', () => go(r.next));
   });
 
   $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 
+  /* ---------- A note back ---------- */
+  const noteText = $('#noteText'), noteCount = $('#noteCount'), noteMsg = $('#noteMsg'), noteBtn = $('#noteBtn');
+  noteText.addEventListener('input', () => { noteCount.textContent = noteText.value.length + ' / 300'; });
+  noteBtn.addEventListener('click', async () => {
+    const text = noteText.value.trim();
+    if (!text) { noteText.classList.remove('shake'); void noteText.offsetWidth; noteText.classList.add('shake'); return; }
+    noteBtn.disabled = true; noteMsg.textContent = 'Sending…'; noteMsg.classList.remove('ok');
+    let res = null;
+    try { res = await api('/api/note.php', { id: state.id, note: text }); } catch (e) {}
+    if (res && res.ok) {
+      saveId(res.id);
+      noteMsg.textContent = 'Sent! Thank you.'; noteMsg.classList.add('ok');
+      setTimeout(() => { noteBtn.disabled = false; go('photo1'); }, 900);
+    } else {
+      noteMsg.textContent = 'Couldn’t send it. Please try again.';
+      noteBtn.disabled = false;
+    }
+  });
+
   /* ---------- Photo picking ---------- */
+  const cv = $('#cv'), zoom = $('#zoom'), caption = $('#caption'), sendMsg = $('#sendMsg');
+  const chipsBox = $('#chips'), frameLabel = $('#frameLabel'), dragHint = $('#dragHint');
   const fileGallery = $('#fileGallery'), fileCamera = $('#fileCamera');
   $$('[data-pick]').forEach(b => b.addEventListener('click', () => (b.dataset.pick === 'camera' ? fileCamera : fileGallery).click()));
   [fileGallery, fileCamera].forEach(inp => inp.addEventListener('change', () => {
@@ -433,22 +526,69 @@
     im.src = url;
   }));
 
-  /* ---------- Frame renderer ---------- */
-  const cv = $('#cv'), zoom = $('#zoom'), caption = $('#caption'), sendMsg = $('#sendMsg');
-  const COL = { pink: '#F4C2C2', cream: '#FAF3E0', brown: '#5C4D42', olive: '#858564', tan: '#E8DFC4' };
+  /* ---------- Frames (your own PNG files) ---------- */
+  const currentFrame = () => FRAMES.find(f => f.id === state.frameId) || FRAMES[0];
 
-  function archPath(g, x, y, w, h, rt, rb) {
-    g.beginPath();
-    g.moveTo(x + rt, y); g.lineTo(x + w - rt, y); g.arcTo(x + w, y, x + w, y + rt, rt);
-    g.lineTo(x + w, y + h - rb); g.arcTo(x + w, y + h, x + w - rb, y + h, rb);
-    g.lineTo(x + rb, y + h); g.arcTo(x, y + h, x, y + h - rb, rb);
-    g.lineTo(x, y + rt); g.arcTo(x, y, x + rt, y, rt);
-    g.closePath();
+  function loadFrame(f) {
+    if (f._promise) return f._promise;
+    f._promise = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => {
+        f.img = im;
+        if (f.window) {
+          f.hole = { x: f.window.x * im.naturalWidth, y: f.window.y * im.naturalHeight, w: f.window.w * im.naturalWidth, h: f.window.h * im.naturalHeight };
+        } else {
+          f.hole = detectHole(im) || { x: im.naturalWidth * .15, y: im.naturalHeight * .12, w: im.naturalWidth * .7, h: im.naturalHeight * .6 };
+        }
+        resolve(f);
+      };
+      im.onerror = () => { f._promise = null; reject(new Error('frame')); };
+      im.src = f.src;
+    });
+    return f._promise;
   }
-  function drawPhoto(g, win, clip) {
+
+  /* Finds the transparent window in the middle of the PNG (flood fill from the centre). */
+  function detectHole(im) {
+    const maxDim = 360, k = Math.min(1, maxDim / Math.max(im.naturalWidth, im.naturalHeight));
+    const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0, w, h);
+    let data;
+    try { data = g.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+    const clear = (x, y) => data[(y * w + x) * 4 + 3] < 40;
+
+    // seed: the centre, or the nearest transparent pixel to it
+    const cx = w >> 1, cy = h >> 1;
+    let sx = -1, sy = -1;
+    for (let r = 0; r < Math.max(w, h) && sx < 0; r += 2) {
+      for (let d = -r; d <= r && sx < 0; d += 2) {
+        for (const [x, y] of [[cx + d, cy - r], [cx + d, cy + r], [cx - r, cy + d], [cx + r, cy + d]]) {
+          if (x >= 0 && y >= 0 && x < w && y < h && clear(x, y)) { sx = x; sy = y; break; }
+        }
+      }
+    }
+    if (sx < 0) return null;
+
+    const seen = new Uint8Array(w * h);
+    const stack = [sx, sy];
+    let minX = sx, maxX = sx, minY = sy, maxY = sy;
+    while (stack.length) {
+      const y = stack.pop(), x = stack.pop();
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      const i = y * w + x;
+      if (seen[i] || !clear(x, y)) continue;
+      seen[i] = 1;
+      if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+      stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+    }
+    return { x: minX / k, y: minY / k, w: (maxX - minX + 1) / k, h: (maxY - minY + 1) / k };
+  }
+
+  function drawPhoto(g, win) {
     g.save();
-    clip();
-    g.clip();
+    g.beginPath(); g.rect(win.x, win.y, win.w, win.h); g.clip();
     if (state.img) {
       const base = Math.max(win.w / state.img.width, win.h / state.img.height) * state.zoom;
       const iw = state.img.width * base, ih = state.img.height * base;
@@ -457,75 +597,66 @@
       state.panY = Math.max(-my, Math.min(my, state.panY));
       g.drawImage(state.img, win.x + win.w / 2 - iw / 2 + state.panX, win.y + win.h / 2 - ih / 2 + state.panY, iw, ih);
     } else {
-      g.fillStyle = COL.tan; g.fillRect(win.x, win.y, win.w, win.h);
+      g.fillStyle = '#E8DFC4'; g.fillRect(win.x, win.y, win.w, win.h);
     }
-    g.restore();
-  }
-  function drawBow(g, cx, top, w) {
-    if (bowImg.complete && bowImg.naturalWidth) g.drawImage(bowImg, cx - w / 2, top, w, w * 88 / 108);
-  }
-  function drawCaption(g, y) {
-    const text = caption.value.trim();
-    if (!text) return;
-    let size = 68;
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = COL.brown;
-    do { g.font = `italic 500 ${size}px "Cormorant Garamond", Georgia, serif`; size -= 2; }
-    while (g.measureText(text).width > 800 && size > 28);
-    g.fillText(text, 540, y);
-  }
-  function drawFooter(g, y) {
-    g.save();
-    g.fillStyle = COL.olive; g.textAlign = 'center';
-    g.font = '500 22px "DM Sans", system-ui, sans-serif';
-    if ('letterSpacing' in g) g.letterSpacing = '7px';
-    g.fillText('HAPPY BIRTHDAY', 540, y);
     g.restore();
   }
 
   function render() {
-    const g = cv.getContext('2d'), W = 1080, H = 1350;
-    if (cv.width !== W) { cv.width = W; cv.height = H; }
+    const f = currentFrame();
+    if (!f || !f.img) return;
+    const W = f.img.naturalWidth, H = f.img.naturalHeight;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d');
     g.clearRect(0, 0, W, H);
-    g.fillStyle = COL.pink; g.fillRect(0, 0, W, H);
-    archPath(g, 48, 48, 984, 1254, 492, 20); g.fillStyle = COL.cream; g.fill();
-    archPath(g, 76, 76, 928, 1198, 464, 10); g.strokeStyle = 'rgba(133,133,100,.45)'; g.lineWidth = 3; g.stroke();
+    if (state.exportBg) { g.fillStyle = state.exportBg; g.fillRect(0, 0, W, H); }
 
-    if (state.frame === 'arch') {
-      const win = { x: 190, y: 170, w: 700, h: 850 };
-      drawPhoto(g, win, () => archPath(g, win.x, win.y, win.w, win.h, 350, 14));
-      archPath(g, win.x - 14, win.y - 14, win.w + 28, win.h + 28, 364, 22);
-      g.strokeStyle = COL.olive; g.lineWidth = 5; g.stroke();
-      drawBow(g, 540, 940, 300);
-      drawCaption(g, 1190); drawFooter(g, 1250);
-    } else if (state.frame === 'round') {
-      const win = { x: 190, y: 160, w: 700, h: 700 };
-      drawPhoto(g, win, () => { g.beginPath(); g.arc(540, 510, 350, 0, Math.PI * 2); });
-      g.beginPath(); g.arc(540, 510, 364, 0, Math.PI * 2); g.strokeStyle = COL.olive; g.lineWidth = 5; g.stroke();
-      drawBow(g, 540, 800, 300);
-      drawCaption(g, 1190); drawFooter(g, 1250);
-    } else {
-      g.save();
-      g.translate(540, 640); g.rotate(-0.04);
-      g.shadowColor = 'rgba(51,31,26,.28)'; g.shadowBlur = 36; g.shadowOffsetY = 14;
-      g.fillStyle = '#fff'; g.fillRect(-340, -430, 680, 860);
-      g.shadowColor = 'transparent';
-      const win = { x: -310, y: -400, w: 620, h: 620 };
-      drawPhoto(g, win, () => { g.beginPath(); g.rect(win.x, win.y, win.w, win.h); });
-      const text = caption.value.trim();
-      if (text) {
-        let size = 60;
-        g.textAlign = 'center'; g.fillStyle = COL.brown;
-        do { g.font = `italic 500 ${size}px "Cormorant Garamond", Georgia, serif`; size -= 2; }
-        while (g.measureText(text).width > 600 && size > 26);
-        g.fillText(text, 0, 330);
-      }
-      g.restore();
-      drawBow(g, 540, 125, 240);
-      drawFooter(g, 1250);
+    // 1) the photo, centred in the frame's window (slightly oversized so it tucks under the frame edge)
+    const pad = Math.max(2, W * 0.003);
+    drawPhoto(g, { x: f.hole.x - pad, y: f.hole.y - pad, w: f.hole.w + pad * 2, h: f.hole.h + pad * 2 });
+    // 2) your frame PNG on top
+    g.drawImage(f.img, 0, 0, W, H);
+    // 3) optional caption
+    const text = caption.value.trim();
+    if (f.caption && text) {
+      let size = Math.round(W * 0.063);
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = f.caption.color || '#5C4D42';
+      do { g.font = `italic 500 ${size}px "Cormorant Garamond", Georgia, serif`; size -= 2; }
+      while (g.measureText(text).width > W * (f.caption.maxWidth || 0.74) && size > 20);
+      g.fillText(text, W / 2, (f.caption.y || 0.88) * H);
     }
   }
 
-  /* pan / zoom / controls */
+  function syncFrameUI() {
+    const f = currentFrame();
+    caption.hidden = !f.caption;
+    dragHint.textContent = f.caption ? 'Drag the photo to move it · tap the caption to edit' : 'Drag the photo to move it';
+    $$('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.frame === f.id)));
+    const several = FRAMES.length > 1;
+    chipsBox.hidden = !several; frameLabel.hidden = !several;
+  }
+
+  async function prepareEditor() {
+    sendMsg.textContent = '';
+    try { await loadFrame(currentFrame()); }
+    catch (e) { sendMsg.textContent = 'Could not load the frame image.'; return; }
+    syncFrameUI(); render();
+  }
+
+  FRAMES.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.dataset.frame = f.id; b.setAttribute('aria-pressed', String(f.id === state.frameId));
+    b.innerHTML = `<img src="${f.src}" alt=""><span>${f.name}</span>`;
+    b.addEventListener('click', async () => {
+      state.frameId = f.id;
+      try { await loadFrame(f); } catch (e) { return; }
+      syncFrameUI(); render();
+    });
+    chipsBox.appendChild(b);
+    loadFrame(f).catch(() => {});
+  });
+
+  /* pan / zoom / caption */
   let drag = null;
   cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, px: state.panX, py: state.panY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
   cv.addEventListener('pointermove', e => {
@@ -538,37 +669,45 @@
   ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { drag = null; cv.style.cursor = 'grab'; }));
   zoom.addEventListener('input', () => { state.zoom = Number(zoom.value); render(); });
   caption.addEventListener('input', render);
-  $$('.chip').forEach(c => c.addEventListener('click', () => {
-    state.frame = c.dataset.frame;
-    $$('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-    render();
-  }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 
-  /* ---------- Save / share ---------- */
-  const toBlob = (type, q) => new Promise(res => cv.toBlob(res, type, q));
+  /* ---------- Download / share ---------- */
+  const toBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
   const toDataUrl = blob => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
 
-  $('#saveBtn').addEventListener('click', async () => {
-    render();
-    const blob = await toBlob('image/png');
-    const file = new File([blob], 'birthday-frame.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
+  // Renders the result and returns it as an image. `bg` fills any transparent corners (needed for JPEG).
+  async function exportImage(type, quality, bg, maxSide) {
+    state.exportBg = bg || null; render();
+    let source = cv;
+    if (maxSide && Math.max(cv.width, cv.height) > maxSide) {
+      const k = maxSide / Math.max(cv.width, cv.height);
+      source = document.createElement('canvas');
+      source.width = Math.round(cv.width * k); source.height = Math.round(cv.height * k);
+      source.getContext('2d').drawImage(cv, 0, 0, source.width, source.height);
     }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'birthday-frame.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const blob = await toBlob(source, type, quality);
+    state.exportBg = null; render();
+    return blob;
+  }
+
+  $('#saveBtn').addEventListener('click', async () => {
+    const blob = await exportImage('image/png');
+    if ('download' in HTMLAnchorElement.prototype) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'birthday-frame.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } else {
+      const file = new File([blob], 'birthday-frame.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} }
+    }
   });
 
   $('#shareBtn').addEventListener('click', async () => {
     const btn = $('#shareBtn');
     btn.disabled = true; sendMsg.textContent = 'Sending…';
     try {
-      render();
-      const dataUrl = await toDataUrl(await toBlob('image/jpeg', 0.9));
+      const dataUrl = await toDataUrl(await exportImage('image/jpeg', 0.9, '#FAF3E0', 1600));
       const res = await api('/api/photo.php', { id: state.id, image: dataUrl });
       if (res && res.ok) { saveId(res.id); state.sent = true; sendMsg.textContent = ''; go('thanks'); }
       else sendMsg.textContent = 'Couldn’t send it. Please try again.';

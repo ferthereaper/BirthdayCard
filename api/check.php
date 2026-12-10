@@ -29,6 +29,20 @@ $saved   = true;
 try {
     $pdo = db();
 
+    // Riddle 3 allows ONE guess only: if this row already has a guess, don't overwrite it.
+    if ($step === 3 && $id > 0) {
+        $stmt = $pdo->prepare('SELECT teka_teki3 FROM input_ultah WHERE id = :id');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $previous = $stmt->fetchColumn();
+        if ($previous !== false && $previous !== null && $previous !== '') {
+            json_out([
+                'ok' => true, 'correct' => is_correct(3, (string) $previous),
+                'id' => $id, 'saved' => true, 'locked' => true,
+            ]);
+        }
+    }
+
     if ($id > 0) {
         $stmt = $pdo->prepare("UPDATE input_ultah SET {$column} = :v, updated_at = now() WHERE id = :id");
         $stmt->bindValue(':v', $stored);
