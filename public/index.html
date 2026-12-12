@@ -22,6 +22,24 @@
     font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500;
     min-height: 100dvh; -webkit-text-size-adjust: 100%;
   }
+  .music-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 30;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(92, 77, 66, .35);
+    background: rgba(250, 243, 224, .92);
+    color: var(--brown);
+    font: 500 11px/1 'DM Sans', system-ui, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(92, 77, 66, .12);
+    transition: transform .15s ease, background-color .15s ease;
+  }
+  .music-btn:active { transform: scale(.97); }
   .stage { padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); }
 
   .card {
@@ -165,6 +183,11 @@
 </style>
 </head>
 <body>
+
+<audio id="bgMusic" loop preload="metadata">
+  <source src="how-can-my-day-be-bad.mp3" type="audio/mpeg">
+</audio>
+<button type="button" id="musicBtn" class="music-btn" aria-label="Toggle background music" style="display:none;">♪ Music On</button>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bow" viewBox="0 0 108 88"></symbol></svg>
 
@@ -366,6 +389,30 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  /* ---------- Background Music ---------- */
+  const bgMusic = $('#bgMusic');
+  const musicBtn = $('#musicBtn');
+  if (bgMusic && musicBtn) {
+    bgMusic.volume = 0.5;
+    const syncMusicBtn = () => {
+      musicBtn.textContent = bgMusic.paused ? '♪ Music Off' : '♪ Music On';
+    };
+    const startMusic = () => {
+      musicBtn.style.display = 'inline-block';
+      bgMusic.play().then(syncMusicBtn).catch(syncMusicBtn);
+    };
+    const startBtn = $('[data-s="home"] [data-go="r1"]');
+    if (startBtn) startBtn.addEventListener('click', startMusic, { once: true });
+    musicBtn.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        bgMusic.play().then(syncMusicBtn).catch(syncMusicBtn);
+      } else {
+        bgMusic.pause();
+        syncMusicBtn();
+      }
+    });
+  }
+
   /* ---------- State ---------- */
   const state = {
     id: 0, tries: { 1: 0, 2: 0, 3: 0 }, sent: false,
@@ -468,7 +515,6 @@
         return;
       }
       if (r.once) {
-        // One guess only: a wrong letter leads to the "Still a mystery" page.
         input.disabled = true;
         state.mystery = true; applyMode();
         say(res.locked ? 'You already used your guess.' : 'Hmm… that was your one guess.');
@@ -551,7 +597,6 @@
     return f._promise;
   }
 
-  /* Finds the transparent window in the middle of the PNG (flood fill from the centre). */
   function detectHole(im) {
     const maxDim = 360, k = Math.min(1, maxDim / Math.max(im.naturalWidth, im.naturalHeight));
     const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
@@ -562,7 +607,6 @@
     try { data = g.getImageData(0, 0, w, h).data; } catch (e) { return null; }
     const clear = (x, y) => data[(y * w + x) * 4 + 3] < 40;
 
-    // seed: the centre, or the nearest transparent pixel to it
     const cx = w >> 1, cy = h >> 1;
     let sx = -1, sy = -1;
     for (let r = 0; r < Math.max(w, h) && sx < 0; r += 2) {
@@ -614,12 +658,9 @@
     g.clearRect(0, 0, W, H);
     if (state.exportBg) { g.fillStyle = state.exportBg; g.fillRect(0, 0, W, H); }
 
-    // 1) the photo, centred in the frame's window (slightly oversized so it tucks under the frame edge)
     const pad = Math.max(2, W * 0.003);
     drawPhoto(g, { x: f.hole.x - pad, y: f.hole.y - pad, w: f.hole.w + pad * 2, h: f.hole.h + pad * 2 });
-    // 2) your frame PNG on top
     g.drawImage(f.img, 0, 0, W, H);
-    // 3) optional caption
     const text = caption.value.trim();
     if (f.caption && text) {
       let size = Math.round(W * 0.063);
@@ -659,7 +700,6 @@
     loadFrame(f).catch(() => {});
   });
 
-  /* pan / zoom / caption */
   let drag = null;
   cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, px: state.panX, py: state.panY }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
   cv.addEventListener('pointermove', e => {
@@ -674,11 +714,9 @@
   caption.addEventListener('input', render);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 
-  /* ---------- Download / share ---------- */
   const toBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
   const toDataUrl = blob => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
 
-  // Renders the result and returns it as an image. `bg` fills any transparent corners (needed for JPEG).
   async function exportImage(type, quality, bg, maxSide) {
     state.exportBg = bg || null; render();
     let source = cv;
