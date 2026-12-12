@@ -241,7 +241,7 @@
         <p>On your birthday, I wish you a year full of little joys, big adventures, and dreams that come true.</p>
         <p>I hope you feel celebrated today and loved every day after. Keep being wonderfully you — the world is brighter with you in it.</p>
       </div>
-      <p class="serif signoff">Happy birthday, favorite person.</p>
+      <p class="serif signoff">Happy birthday, with love.</p>
       <div class="stack">
         <button class="btn" data-go="note">Leave me a note</button>
         <p class="note">Wishing you a great year ahead!</p>
@@ -310,7 +310,7 @@
       <h2 class="serif h-lg">Thank you<br>for playing</h2>
       <div class="divider"><i></i></div>
       <p class="serif lead" id="thanksBody">Your photo is safe with me, I promise. Happy birthday, once more.</p>
-      <p class="serif signoff" style="margin-top: calc(var(--w) * .2)">Favorite person.</p>
+      <p class="serif signoff" style="margin-top: calc(var(--w) * .2)">With love.</p>
       <div class="stack">
         <button class="btn" data-go="home">Back to the card</button>
         <p class="note">Wishing you a great year ahead!</p>
@@ -327,7 +327,7 @@
   /* ------------------------------------------------------------------
      EDIT ME: who the card is for.
      ------------------------------------------------------------------ */
-  const RECIPIENT = { full: 'Ramadhani Aurelia Putri', first: 'Aurelia' };
+  const RECIPIENT = { full: 'Aurelia Ramadhani Putri', first: 'Aurelia' };
 
   const RIDDLES = [
     { n: 1, eyebrow: 'Riddle one', heading: 'My favorite<br>character',
@@ -348,14 +348,17 @@
        src     : path of the PNG inside /public (put the file in public/img/frames/)
        name    : label under the thumbnail
        caption : { y: 0.88 } = where the caption sits, as a fraction of the height.
+                 Optional: x (0-1, default 0.5 = centred), maxWidth (0-1), color.
                  Leave it out if your frame has no caption area.
        window  : optional { x, y, w, h } as fractions (0-1) of the PNG, only if you
                  want to set the photo area by hand. By default it is detected
                  automatically from the transparent area in the middle.
      ------------------------------------------------------------------ */
   const FRAMES = [
-    { id: 'frame1', name: 'Arch',  src: '/img/frames/frame-1.png', caption: { y: 0.88 } },
-    { id: 'frame2', name: 'Round', src: '/img/frames/frame-2.png', caption: { y: 0.88 } }
+    { id: 'frame3', name: 'Peek',   src: '/img/frames/frame-3.png', caption: { x: 0.66, y: 0.90, maxWidth: 0.54, color: '#FFFFFF' } },
+    { id: 'frame4', name: 'Ribbon', src: '/img/frames/frame-4.png', caption: { y: 0.90, maxWidth: 0.60, color: '#FFFFFF' } },
+    { id: 'frame1', name: 'Arch',   src: '/img/frames/frame-1.png', caption: { y: 0.88 } },
+    { id: 'frame2', name: 'Round',  src: '/img/frames/frame-2.png', caption: { y: 0.88 } }
   ];
 
   const WRONG = ['Not quite… try again!', 'So close! Give it another go.', 'Hmm, not that one.'];
@@ -623,7 +626,7 @@
       g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = f.caption.color || '#5C4D42';
       do { g.font = `italic 500 ${size}px "Cormorant Garamond", Georgia, serif`; size -= 2; }
       while (g.measureText(text).width > W * (f.caption.maxWidth || 0.74) && size > 20);
-      g.fillText(text, W / 2, (f.caption.y || 0.88) * H);
+      g.fillText(text, (f.caption.x != null ? f.caption.x : 0.5) * W, (f.caption.y || 0.88) * H);
     }
   }
 
